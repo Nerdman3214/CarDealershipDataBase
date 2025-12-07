@@ -1,10 +1,15 @@
 package org.example;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 
+@Service
 public class LeaseContractService {
-    private LeaseContractDao leaseDao;
 
+    private final LeaseContractDao leaseDao;
+
+    @Autowired
     public LeaseContractService(LeaseContractDao leaseDao) {
         this.leaseDao = leaseDao;
     }

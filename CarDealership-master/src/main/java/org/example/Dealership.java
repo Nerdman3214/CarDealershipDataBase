@@ -1,111 +1,89 @@
 package org.example;
 
-import java.util.ArrayList;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.util.List;
 
-public class Dealership {
-    private String name;
-    private String address;
-    private String phone;
-    private ArrayList<String> inventory;
+/**
+ * Spring Boot Services with @Service annotation
+ *
+ * @Service is a specialization of @Component
+ * Indicates this class contains business logic
+ */
 
-    public Dealership(String name, String address, String phone, ArrayList<String> inventory) {
-        this.name = name;
-        this.address = address;
-        this.phone = phone;
-        inventory = new ArrayList<>();
-    }
+@Service
+public class VehicleService {
 
-    public void addVehicle(String vehicle) {
-        inventory.add(vehicle);
-    }
+    private final VehicleDao vehicleDao;
 
-    public void removeVehicle(String vehicleId){
-        inventory.remove(vehicleId);
-    }
-
-    public void getAllVehicles(){
-        return inventory;
-    }
-    public ArrayList<Double>findByPricesMin(){
-        if (inventory.isEmpty()) {
-            System.out.println("There is no car with that price.");
-            return -1;
-        }
-        double min = inventory.get(0);
-        for (double i : inventory){
-            if (i<min){
-                min = i;
-            }
-        }
-        return min;
-    }
-    public ArrayList<Double>findByPricesMax(){
-        if (inventory.isEmpty()) {
-            System.out.println("There is no car with that price.");
-            return -1;
-        }
-        double max = inventory.get(0);
-        for (double i : inventory){
-            if (i>max){
-                max = i;
-            }
-        }
-        return max;
-    }
-    public void findByMakeModel(make, model) {
-        inventory.add(vehicle);
+    @Autowired
+    public VehicleService(VehicleDao vehicleDao) {
+        this.vehicleDao = vehicleDao;
     }
 
-    public void findByYearRange(min, max){
-        inventory.remove()
+    public List<Vehicle> searchVehicles(VehicleSearchCriteria criteria) {
+        return vehicleDao.searchVehicles(criteria);
     }
 
-    public ArrayList<String>findByColor(String color){
-        ArrayList<String> result = new ArrayList<>();
-
-        for (String inventory : inventory){
-            if (inventory.toLowerCase().contains(color.toLowerCase())){
-                result.add(inventory);
-            }
-        }
-
-        return result;
+    public void addVehicle(Vehicle vehicle) {
+        vehicleDao.addVehicle(vehicle);
     }
-    public ArrayList<Double>findByMileageMin(){
-        if (inventory.isEmpty()) {
-            System.out.println("There is no car with that price.");
-            return -1;
-        }
-        double max = inventory.get(0);
-        for (double i : inventory){
-            if (i<min){
-                min = i;
-            }
-        }
-        return min;
-    }
-    public ArrayList<Double>findByMileageMax(){
-        if (inventory.isEmpty()) {
-            System.out.println("There is no car with that price.");
-            return -1;
-        }
-        double max = inventory.get(0);
-        for (double i : inventory){
-            if (i>max){
-                max = i;
-            }
-        }
-        return max;
-    }
-    public void findByType(String type){
-        ArrayList<String> result = new ArrayList<>();
 
-        for (String inventory : inventory){
-            if (inventory.toLowerCase().contains(type.toLowerCase())){
-                result.add(inventory);
-            }
+    public void updateVehicle(Vehicle vehicle) {
+        vehicleDao.updateVehicle(vehicle);
+    }
+
+    public void deleteVehicle(int vin) {
+        vehicleDao.deleteVehicle(vin);
+    }
+
+    public Vehicle getVehicleByVin(int vin) {
+        return vehicleDao.getVehicleByVin(vin);
+    }
+}
+
+@Service
+public class SalesContractService {
+
+    private final SalesContractDao salesDao;
+
+    @Autowired
+    public SalesContractService(SalesContractDao salesDao) {
+        this.salesDao = salesDao;
+    }
+
+    public void createSalesContract(SalesContract contract) {
+        salesDao.saveSalesContract(contract);
+    }
+
+    public SalesContract getSalesContractById(int id) {
+        return salesDao.getSalesContractById(id);
+    }
+}
+
+@Service
+public class LeaseContractService {
+
+    private final LeaseContractDao leaseDao;
+
+    @Autowired
+    public LeaseContractService(LeaseContractDao leaseDao) {
+        this.leaseDao = leaseDao;
+    }
+
+    public void createLeaseContract(LeaseContract contract) {
+        // Validation: Can't lease vehicles more than 3 years old
+        int currentYear = LocalDate.now().getYear();
+        if (currentYear - contract.getVehicleYear() > 3) {
+            throw new IllegalArgumentException(
+                    "Cannot lease vehicles more than 3 years old");
         }
 
-        return result;
+        leaseDao.saveLeaseContract(contract);
+    }
+
+    public LeaseContract getLeaseContractById(int id) {
+        return leaseDao.getLeaseContractById(id);
     }
 }

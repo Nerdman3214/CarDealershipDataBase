@@ -1,8 +1,5 @@
 package org.example;
 
-import com.pluralsight.dealership.model.Vehicle;
-package com.pluralsight.dealership;
-
 public class VehicleSearchCriteria {
     private Double minPrice;
     private Double maxPrice;

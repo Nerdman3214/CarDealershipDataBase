@@ -1,15 +1,19 @@
 package org.example;
 
-public class SalesContractService {
-    private SalesContractDao salesDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+@Service
+public class SalesContractService {
+
+    private final SalesContractDao salesDao;
+
+    @Autowired
     public SalesContractService(SalesContractDao salesDao) {
         this.salesDao = salesDao;
     }
 
     public void createSalesContract(SalesContract contract) {
-        // You can add validation here if needed
-        // For example: validate customer email format, vehicle price > 0, etc.
         salesDao.saveSalesContract(contract);
     }
 

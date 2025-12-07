@@ -1,13 +1,18 @@
-package com.pluralsight.dealership;
+package org.example;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class VehicleDao {
-    private DataSource dataSource;
 
+    private final DataSource dataSource;
+
+    @Autowired
     public VehicleDao(DataSource dataSource) {
         this.dataSource = dataSource;
     }
