@@ -1,6 +1,7 @@
 package org.example;
 
 public class VehicleSearchCriteria {
+
     private Double minPrice;
     private Double maxPrice;
     private String make;
@@ -12,6 +13,7 @@ public class VehicleSearchCriteria {
     private Integer maxMiles;
     private String type;
 
+    // getters & setters below
     public Double getMinPrice() { return minPrice; }
     public void setMinPrice(Double minPrice) { this.minPrice = minPrice; }
 

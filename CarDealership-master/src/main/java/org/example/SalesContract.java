@@ -1,53 +1,44 @@
 package org.example;
 
-public class SalesContract extends Contract {
-    private double salesTax;
-    private double recordingFee;
-    private double processingFee;
-    private boolean financed;
+public class SalesContract {
 
-    public SalesContract() {
-        super();
-        this.recordingFee = 100.0;
-    }
+    private int id;
+    private String date;
+    private String customerName;
+    private String customerEmail;
+    private String vin;
+    private double vehiclePrice;
+    private boolean finance;
+    private double totalPrice;
+    private double monthlyPayment;
 
-    @Override
-    public double getTotalPrice() {
-        double vehiclePrice = getVehiclePrice();
-        this.salesTax = vehiclePrice * 0.05;
-        this.processingFee = (vehiclePrice < 10000) ? 295.0 : 495.0;
-        return vehiclePrice + salesTax + recordingFee + processingFee;
-    }
+    public SalesContract() {}
 
-    @Override
-    public double getMonthlyPayment() {
-        if (!financed) {
-            return 0.0;
-        }
+    // Getters and setters
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-        double principal = getTotalPrice();
-        double annualRate;
-        int months;
+    public String getDate() { return date; }
+    public void setDate(String date) { this.date = date; }
 
-        if (getVehiclePrice() >= 10000) {
-            annualRate = 0.0425;
-            months = 48;
-        } else {
-            annualRate = 0.0525;
-            months = 24;
-        }
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
 
-        double monthlyRate = annualRate / 12;
-        double payment = principal *
-                (monthlyRate * Math.pow(1 + monthlyRate, months)) /
-                (Math.pow(1 + monthlyRate, months) - 1);
+    public String getCustomerEmail() { return customerEmail; }
+    public void setCustomerEmail(String customerEmail) { this.customerEmail = customerEmail; }
 
-        return payment;
-    }
+    public String getVin() { return vin; }
+    public void setVin(String vin) { this.vin = vin; }
 
-    public double getSalesTax() { return salesTax; }
-    public double getRecordingFee() { return recordingFee; }
-    public double getProcessingFee() { return processingFee; }
-    public boolean isFinanced() { return financed; }
-    public void setFinanced(boolean financed) { this.financed = financed; }
+    public double getVehiclePrice() { return vehiclePrice; }
+    public void setVehiclePrice(double vehiclePrice) { this.vehiclePrice = vehiclePrice; }
+
+    public boolean isFinance() { return finance; }
+    public void setFinance(boolean finance) { this.finance = finance; }
+
+    public double getTotalPrice() { return totalPrice; }
+    public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+
+    public double getMonthlyPayment() { return monthlyPayment; }
+    public void setMonthlyPayment(double monthlyPayment) { this.monthlyPayment = monthlyPayment; }
 }

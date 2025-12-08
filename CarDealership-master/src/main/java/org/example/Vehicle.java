@@ -1,20 +1,25 @@
 package org.example;
 
 public class Vehicle {
-    private int vin;
+
+    private int id;
+    private String vin;
     private int year;
     private String make;
     private String model;
-    private String vehicleType;
+    private String type;
     private String color;
     private int odometer;
     private double price;
-    private boolean sold;
 
     public Vehicle() {}
 
-    public int getVin() { return vin; }
-    public void setVin(int vin) { this.vin = vin; }
+    // Getters and setters
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getVin() { return vin; }
+    public void setVin(String vin) { this.vin = vin; }
 
     public int getYear() { return year; }
     public void setYear(int year) { this.year = year; }
@@ -25,8 +30,8 @@ public class Vehicle {
     public String getModel() { return model; }
     public void setModel(String model) { this.model = model; }
 
-    public String getVehicleType() { return vehicleType; }
-    public void setVehicleType(String vehicleType) { this.vehicleType = vehicleType; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
 
     public String getColor() { return color; }
     public void setColor(String color) { this.color = color; }
@@ -36,7 +41,4 @@ public class Vehicle {
 
     public double getPrice() { return price; }
     public void setPrice(double price) { this.price = price; }
-
-    public boolean isSold() { return sold; }
-    public void setSold(boolean sold) { this.sold = sold; }
 }

@@ -18,15 +18,15 @@ public class VehicleService {
         vehicleDao.create(vehicle);
     }
 
-    public void updateVehicle(int vin, Vehicle vehicle) {
+    public void updateVehicle(String vin, Vehicle vehicle) {
         vehicleDao.update(vin, vehicle);
     }
 
-    public void deleteVehicle(int vin) {
+    public void deleteVehicle(String vin) {
         vehicleDao.delete(vin);
     }
 
-    public Vehicle getVehicleByVin(int vin) {
+    public Vehicle getVehicleByVin(String vin) {
         return vehicleDao.getByVin(vin);
     }
 }

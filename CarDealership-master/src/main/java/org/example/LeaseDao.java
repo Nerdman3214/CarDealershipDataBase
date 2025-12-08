@@ -1,6 +1,5 @@
 package org.example;
 
-import com.pluralsight.dealership.models.LeaseContract;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -22,22 +21,32 @@ public class LeaseDao {
         lc.setCustomerEmail(rs.getString("customer_email"));
         lc.setVin(rs.getString("vin"));
         lc.setVehiclePrice(rs.getDouble("vehicle_price"));
+        lc.setExpectedEndingValue(rs.getDouble("expected_ending_value"));
+        lc.setLeaseFee(rs.getDouble("lease_fee"));
+        lc.setTotalPrice(rs.getDouble("total_price"));
+        lc.setMonthlyPayment(rs.getDouble("monthly_payment"));
         return lc;
     };
 
     public LeaseContract getById(int id) {
-        String sql = "SELECT * FROM lease_contracts WHERE id = ?";
-        return jdbcTemplate.query(sql, mapper, id).stream().findFirst().orElse(null);
+        return jdbcTemplate.query(
+                "SELECT * FROM lease_contracts WHERE id = ?",
+                mapper, id
+        ).stream().findFirst().orElse(null);
     }
 
     public int create(LeaseContract lc) {
         String sql = """
-            INSERT INTO lease_contracts (date, customer_name, customer_email, vin, vehicle_price, expected_ending_value, lease_fee, total_price, monthly_payment)
-            VALUES (?,?,?,?,?,?,?,?,?)
+            INSERT INTO lease_contracts
+            (date, customer_name, customer_email, vin, vehicle_price,
+             expected_ending_value, lease_fee, total_price, monthly_payment)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """;
+
         return jdbcTemplate.update(sql,
-                lc.getDate(), lc.getCustomerName(), lc.getCustomerEmail(), lc.getVin(),
-                lc.getVehiclePrice(), lc.getExpectedEndingValue(), lc.getLeaseFee(),
+                lc.getDate(), lc.getCustomerName(), lc.getCustomerEmail(),
+                lc.getVin(), lc.getVehiclePrice(),
+                lc.getExpectedEndingValue(), lc.getLeaseFee(),
                 lc.getTotalPrice(), lc.getMonthlyPayment());
     }
 }

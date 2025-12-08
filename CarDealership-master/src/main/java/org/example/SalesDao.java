@@ -1,6 +1,5 @@
 package org.example;
 
-import com.pluralsight.dealership.models.SalesContract;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -23,21 +22,28 @@ public class SalesDao {
         sc.setVin(rs.getString("vin"));
         sc.setVehiclePrice(rs.getDouble("vehicle_price"));
         sc.setFinance(rs.getBoolean("finance"));
+        sc.setTotalPrice(rs.getDouble("total_price"));
+        sc.setMonthlyPayment(rs.getDouble("monthly_payment"));
         return sc;
     };
 
     public SalesContract getById(int id) {
-        String sql = "SELECT * FROM sales_contracts WHERE id = ?";
-        return jdbcTemplate.query(sql, mapper, id).stream().findFirst().orElse(null);
+        return jdbcTemplate.query(
+                "SELECT * FROM sales_contracts WHERE id = ?",
+                mapper, id
+        ).stream().findFirst().orElse(null);
     }
 
     public int create(SalesContract sc) {
         String sql = """
-            INSERT INTO sales_contracts (date, customer_name, customer_email, vin, vehicle_price, finance, total_price, monthly_payment)
-            VALUES (?,?,?,?,?,?,?,?)
+            INSERT INTO sales_contracts
+            (date, customer_name, customer_email, vin, vehicle_price, finance, total_price, monthly_payment)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """;
+
         return jdbcTemplate.update(sql,
-                sc.getDate(), sc.getCustomerName(), sc.getCustomerEmail(), sc.getVin(),
-                sc.getVehiclePrice(), sc.isFinance(), sc.getTotalPrice(), sc.getMonthlyPayment());
+                sc.getDate(), sc.getCustomerName(), sc.getCustomerEmail(),
+                sc.getVin(), sc.getVehiclePrice(), sc.isFinance(),
+                sc.getTotalPrice(), sc.getMonthlyPayment());
     }
 }
