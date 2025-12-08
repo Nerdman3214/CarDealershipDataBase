@@ -1,184 +1,82 @@
 package org.example;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.pluralsight.dealership.models.Vehicle;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
-import javax.sql.DataSource;
-import java.sql.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class VehicleDao {
 
-    private final DataSource dataSource;
+    private final JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    public VehicleDao(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public VehicleDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<Vehicle> searchVehicles(VehicleSearchCriteria criteria) {
-        List<Vehicle> vehicles = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(
-                "SELECT vin, year, make, model, vehicle_type, color, odometer, price, sold " +
-                        "FROM vehicles WHERE 1=1"
-        );
+    private final RowMapper<Vehicle> mapper = (rs, rowNum) -> {
+        Vehicle v = new Vehicle();
+        v.setId(rs.getInt("id"));
+        v.setVin(rs.getString("vin"));
+        v.setYear(rs.getInt("year"));
+        v.setMake(rs.getString("make"));
+        v.setModel(rs.getString("model"));
+        v.setType(rs.getString("type"));
+        v.setColor(rs.getString("color"));
+        v.setOdometer(rs.getInt("odometer"));
+        v.setPrice(rs.getDouble("price"));
+        return v;
+    };
 
+    public List<Vehicle> search(
+            Double minPrice, Double maxPrice,
+            String make, String model,
+            Integer minYear, Integer maxYear,
+            String color, Integer minMiles, Integer maxMiles,
+            String type) {
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM vehicles WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
-        if (criteria.getMinPrice() != null) {
-            sql.append(" AND price >= ?");
-            params.add(criteria.getMinPrice());
-        }
-        if (criteria.getMaxPrice() != null) {
-            sql.append(" AND price <= ?");
-            params.add(criteria.getMaxPrice());
-        }
-        if (criteria.getMake() != null && !criteria.getMake().isEmpty()) {
-            sql.append(" AND make LIKE ?");
-            params.add("%" + criteria.getMake() + "%");
-        }
-        if (criteria.getModel() != null && !criteria.getModel().isEmpty()) {
-            sql.append(" AND model LIKE ?");
-            params.add("%" + criteria.getModel() + "%");
-        }
-        if (criteria.getMinYear() != null) {
-            sql.append(" AND year >= ?");
-            params.add(criteria.getMinYear());
-        }
-        if (criteria.getMaxYear() != null) {
-            sql.append(" AND year <= ?");
-            params.add(criteria.getMaxYear());
-        }
-        if (criteria.getColor() != null && !criteria.getColor().isEmpty()) {
-            sql.append(" AND color LIKE ?");
-            params.add("%" + criteria.getColor() + "%");
-        }
-        if (criteria.getMinMiles() != null) {
-            sql.append(" AND odometer >= ?");
-            params.add(criteria.getMinMiles());
-        }
-        if (criteria.getMaxMiles() != null) {
-            sql.append(" AND odometer <= ?");
-            params.add(criteria.getMaxMiles());
-        }
-        if (criteria.getType() != null && !criteria.getType().isEmpty()) {
-            sql.append(" AND vehicle_type LIKE ?");
-            params.add("%" + criteria.getType() + "%");
-        }
+        if (minPrice != null) { sql.append(" AND price >= ?"); params.add(minPrice); }
+        if (maxPrice != null) { sql.append(" AND price <= ?"); params.add(maxPrice); }
+        if (make != null && !make.isBlank()) { sql.append(" AND LOWER(make) = LOWER(?)"); params.add(make); }
+        if (model != null && !model.isBlank()) { sql.append(" AND LOWER(model) = LOWER(?)"); params.add(model); }
+        if (minYear != null) { sql.append(" AND year >= ?"); params.add(minYear); }
+        if (maxYear != null) { sql.append(" AND year <= ?"); params.add(maxYear); }
+        if (color != null && !color.isBlank()) { sql.append(" AND LOWER(color) = LOWER(?)"); params.add(color); }
+        if (minMiles != null) { sql.append(" AND odometer >= ?"); params.add(minMiles); }
+        if (maxMiles != null) { sql.append(" AND odometer <= ?"); params.add(maxMiles); }
+        if (type != null && !type.isBlank()) { sql.append(" AND LOWER(type) = LOWER(?)"); params.add(type); }
 
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+        sql.append(" ORDER BY price ASC");
 
-            for (int i = 0; i < params.size(); i++) {
-                stmt.setObject(i + 1, params.get(i));
-            }
-
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                vehicles.add(extractVehicleFromResultSet(rs));
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error searching vehicles", e);
-        }
-
-        return vehicles;
+        return jdbcTemplate.query(sql.toString(), params.toArray(), mapper);
     }
 
-    public void addVehicle(Vehicle vehicle) {
-        String sql = "INSERT INTO vehicles (vin, year, make, model, vehicle_type, " +
-                "color, odometer, price, sold) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, vehicle.getVin());
-            stmt.setInt(2, vehicle.getYear());
-            stmt.setString(3, vehicle.getMake());
-            stmt.setString(4, vehicle.getModel());
-            stmt.setString(5, vehicle.getVehicleType());
-            stmt.setString(6, vehicle.getColor());
-            stmt.setInt(7, vehicle.getOdometer());
-            stmt.setDouble(8, vehicle.getPrice());
-            stmt.setBoolean(9, vehicle.isSold());
-
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error adding vehicle", e);
-        }
+    public Vehicle getById(int id) {
+        String sql = "SELECT * FROM vehicles WHERE id = ?";
+        List<Vehicle> result = jdbcTemplate.query(sql, mapper, id);
+        return result.isEmpty() ? null : result.get(0);
     }
 
-    public void updateVehicle(Vehicle vehicle) {
-        String sql = "UPDATE vehicles SET year=?, make=?, model=?, vehicle_type=?, " +
-                "color=?, odometer=?, price=?, sold=? WHERE vin=?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, vehicle.getYear());
-            stmt.setString(2, vehicle.getMake());
-            stmt.setString(3, vehicle.getModel());
-            stmt.setString(4, vehicle.getVehicleType());
-            stmt.setString(5, vehicle.getColor());
-            stmt.setInt(6, vehicle.getOdometer());
-            stmt.setDouble(7, vehicle.getPrice());
-            stmt.setBoolean(8, vehicle.isSold());
-            stmt.setInt(9, vehicle.getVin());
-
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating vehicle", e);
-        }
+    public int create(Vehicle v) {
+        String sql = "INSERT INTO vehicles (vin, year, make, model, type, color, odometer, price) VALUES (?,?,?,?,?,?,?,?)";
+        return jdbcTemplate.update(sql, v.getVin(), v.getYear(), v.getMake(), v.getModel(),
+                v.getType(), v.getColor(), v.getOdometer(), v.getPrice());
     }
 
-    public void deleteVehicle(int vin) {
-        String sql = "DELETE FROM vehicles WHERE vin = ?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, vin);
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting vehicle", e);
-        }
+    public int update(int id, Vehicle v) {
+        String sql = "UPDATE vehicles SET vin=?, year=?, make=?, model=?, type=?, color=?, odometer=?, price=? WHERE id=?";
+        return jdbcTemplate.update(sql, v.getVin(), v.getYear(), v.getMake(), v.getModel(),
+                v.getType(), v.getColor(), v.getOdometer(), v.getPrice(), id);
     }
 
-    public Vehicle getVehicleByVin(int vin) {
-        String sql = "SELECT vin, year, make, model, vehicle_type, color, " +
-                "odometer, price, sold FROM vehicles WHERE vin = ?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, vin);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return extractVehicleFromResultSet(rs);
-            }
-            return null;
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error getting vehicle", e);
-        }
-    }
-
-    private Vehicle extractVehicleFromResultSet(ResultSet rs) throws SQLException {
-        Vehicle vehicle = new Vehicle();
-        vehicle.setVin(rs.getInt("vin"));
-        vehicle.setYear(rs.getInt("year"));
-        vehicle.setMake(rs.getString("make"));
-        vehicle.setModel(rs.getString("model"));
-        vehicle.setVehicleType(rs.getString("vehicle_type"));
-        vehicle.setColor(rs.getString("color"));
-        vehicle.setOdometer(rs.getInt("odometer"));
-        vehicle.setPrice(rs.getDouble("price"));
-        vehicle.setSold(rs.getBoolean("sold"));
-        return vehicle;
+    public int delete(int id) {
+        String sql = "DELETE FROM vehicles WHERE id=?";
+        return jdbcTemplate.update(sql, id);
     }
 }
